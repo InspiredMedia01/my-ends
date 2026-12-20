@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspiring Me for Haringey My Ends</title>
+<meta name="claude:search" content="A one-page scrolling introduction from Inspiring Me CIC to the Haringey My Ends team. It covers who Inspiring Me is, what the two share, three things Inspiring Me is asking for, and what My Ends gets back. A 3D leafy branch grows and turns in golden sunlight as you move between scenes. Partnership pitch page, white with green and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a white page in sunlight. One 3D branch stays on screen and grows a leaf per idea; text scenes snap past it. Single light theme by choice. */
+:root{
+  --ink:#0B2016; --forest:#14452E; --midgreen:#1F6B48; --gold:#DFA82C; --white:#FFFFFF; --stone:#F0F3EE; --line:#DDE3DC; --body:#3C3C3C;
+  --font-head:Arimo,"Liberation Sans",Arial,Helvetica,sans-serif;
+  --font-body:Carlito,Calibri,"Liberation Sans",Arial,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{font-size:clamp(13px,min(4.1vw,2.15vh),46px);scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip;scroll-snap-type:y mandatory}
+body{margin:0;background:var(--white);color:var(--body);font-family:var(--font-body);font-size:1.125rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-head);font-weight:700;margin:0;line-height:1.08;text-wrap:balance;color:var(--forest)}
+p{margin:0}
+a:focus-visible,button:focus-visible{outline:3px solid var(--forest);outline-offset:3px}
+.eyebrow{display:inline-block;font-family:var(--font-head);font-weight:700;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);background:var(--gold);padding:.4em .9em;border-radius:999px;margin:0 0 1rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1!important;transform:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<style>
+#beams{position:fixed;inset:0;width:100%;height:100%;z-index:0;filter:blur(max(10px,1.2vw));transform:scale(1.08)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none}
+.stage{position:fixed;inset:0;z-index:1;pointer-events:none}
+/* Drawn sprig: what shows before the 3D branch starts, or if 3D is not available. */
+#sprig{position:absolute;left:50%;top:25%;width:min(46vw,30vh);transform:translate(-50%,-50%)}
+.num{position:absolute;left:0;top:0;width:2.1rem;height:2.1rem;margin:-1.05rem 0 0 -1.05rem;border-radius:50%;background:var(--gold);color:var(--ink);font-family:var(--font-head);font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;opacity:0;box-shadow:0 .3rem .9rem rgba(223,168,44,.5);will-change:transform,opacity}
+.bar{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(0);z-index:5}
+@media (min-width:860px) and (min-aspect-ratio:1/1){#sprig{left:72%;top:52%;width:min(26vw,52vh)}}
+</style>
+<canvas id="beams" aria-hidden="true"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="stage" aria-hidden="true">
+  <svg id="sprig" viewBox="0 0 200 300">
+    <path d="M100 292C96 220 108 150 100 70" fill="none" stroke="#14452E" stroke-width="5" stroke-linecap="round"/>
+    <path d="M100 74C78 52 82 22 100 4c18 18 22 48 0 70z" fill="#1F6B48"/>
+    <path d="M103 150c26-6 52-28 60-56-30 2-56 22-60 56z" fill="#14452E"/>
+    <path d="M99 196c-28-4-54-26-64-54 30 0 58 20 64 54z" fill="#1F6B48"/>
+    <path d="M101 240c22-2 44-18 52-40-26 0-48 14-52 40z" fill="#14452E"/>
+  </svg>
+  <div class="num" id="n0">1</div><div class="num" id="n1">2</div><div class="num" id="n2">3</div>
+</div>
+<div class="bar" id="bar"></div>
+
+<style>
+.nav{position:fixed;left:0;right:0;top:0;z-index:4;background:linear-gradient(rgba(255,255,255,.96),rgba(255,255,255,0));display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem 1.875rem}
+.nav img{height:1.375rem;width:auto;display:block}
+.btn{display:inline-block;background:var(--gold);color:var(--ink);font-family:var(--font-head);font-weight:700;text-decoration:none;padding:.75rem 1.375rem;border-radius:999px;box-shadow:0 .4rem 1.2rem rgba(223,168,44,.4)}
+.btn.sm{padding:.75rem 1.125rem;font-size:.85rem;min-height:44px}
+main{position:relative;z-index:2}
+.sec{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:42vh 1.25rem 8vh;scroll-snap-align:start;scroll-snap-stop:always}
+.inner{width:100%;max-width:70rem;margin:0 auto}
+.copy{max-width:32rem;position:relative}
+.copy::before{content:"";position:absolute;inset:-2.25rem -1.25rem;z-index:-1;border-radius:5rem;background:rgba(255,255,255,.82);box-shadow:0 0 5.6rem 3.75rem rgba(255,255,255,.82);pointer-events:none}
+#deal,#story{padding-top:24vh;padding-bottom:5vh}
+.lead{font-size:1.15rem;margin-top:1.1rem;max-width:34ch}
+.js .rv{opacity:.1;transform:translateY(1.875rem);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * 90ms)}
+.js .rv.in{opacity:1;transform:none}
+@media (max-height:700px){.sec{padding-top:36vh;padding-bottom:7vh}#deal,#story{padding-top:20vh;padding-bottom:4vh}.hint{display:none}}
+@media (min-width:860px) and (min-aspect-ratio:1/1){
+  html{font-size:clamp(15px,min(1.5vw,2.3vh),30px)}
+  .nav{padding:1.375rem 2.5rem 2.125rem}.nav img{height:1.75rem}
+  .sec,#deal,#story{align-items:center;padding:11vh 2.5rem 7vh}
+}
+</style>
+<header class="nav">
+  <img src="logo-forest.png" alt="Inspiring Me">
+  <a class="btn sm" href="#contact">Talk to us</a>
+</header>
+
+<main>
+
+<style>
+#hero h1{font-size:2.9rem}
+.hint{margin-top:2rem;font-size:.9rem;display:flex;align-items:center;gap:.625rem}
+.hint i{display:block;width:2px;height:2.125rem;background:linear-gradient(var(--gold),rgba(223,168,44,0));animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(.2);transform-origin:top}60%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(1);opacity:0}}
+</style>
+<section class="sec" id="hero">
+  <div class="inner"><div class="copy">
+    <p class="eyebrow rv">For the Haringey My Ends team</p>
+    <h1 class="rv" style="--d:1">Paid work,<br>a bus ride from<br>Tottenham.</h1>
+    <p class="lead rv" style="--d:2">We are Inspiring Me CIC. Here is where we fit with you, and what we are asking for.</p>
+    <p class="hint rv" style="--d:3"><i></i>Scroll. One idea per screen.</p>
+  </div></div>
+</section>
+
+<style>
+.sec h2{font-size:2rem}
+.stat{font-family:var(--font-head);font-weight:700;color:var(--forest);font-size:6.2rem;line-height:.95;margin:.25rem 0 .35rem;font-variant-numeric:tabular-nums}
+.stat b{color:var(--gold)}
+.statline{font-family:var(--font-head);font-weight:700;color:var(--forest);font-size:1.1rem}
+</style>
+<section class="sec" id="number">
+  <div class="inner"><div class="copy">
+    <p class="eyebrow rv">Who we are</p>
+    <h2 class="rv" style="--d:1">Young adults<br>we’ve worked with.</h2>
+    <p class="stat rv" style="--d:2"><span id="count">100</span><b>+</b></p>
+    <p class="statline rv" style="--d:3">And counting, since 2024.</p>
+    <p class="lead rv" style="--d:4">A youth magazine, sold face to face by young adults who earn while they learn.</p>
+  </div></div>
+</section>
+
+<style>
+/* Without script the three ideas simply stack. With script the section pins and the branch grows a leaf for each. */
+.step{padding:1.375rem 0;border-top:1px solid var(--line)}
+.step h3{font-size:1.9rem}
+.step .k{font-family:var(--font-head);font-weight:700;color:var(--forest);font-size:.85rem;letter-spacing:.18em;margin-bottom:.4rem}
+.step p:last-child{font-size:1.15rem;margin-top:.6rem;max-width:30ch}
+.dots{display:none}
+.js #steps{display:block;height:300vh;height:300svh;padding:0;scroll-snap-align:none}
+.snap{display:none}
+.js .snap{display:block;position:absolute;left:0;width:1px;height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
+.snap.b{top:100vh;top:100svh}.snap.c{top:200vh;top:200svh}
+.js #steps .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:flex-end;padding:0 1.25rem 11vh}
+.js #steps .stack{position:relative;min-height:12.5rem}
+.js .step{position:absolute;left:0;right:0;top:0;border:0;padding:0;opacity:0;transform:translateY(2.125rem);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+.js .step.on{opacity:1;transform:none}
+.js .step.past{transform:translateY(-2.125rem)}
+.js .dots{display:flex;gap:.625rem;margin-top:1.4rem}
+.dots b{width:2.125rem;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.dots b.on{background:var(--gold)}
+@media (min-width:860px) and (min-aspect-ratio:1/1){.js #steps .pin{align-items:center;padding:0 2.5rem}}
+</style>
+<section class="sec" id="steps">
+  <i class="snap" style="top:0"></i><i class="snap b"></i><i class="snap c"></i>
+  <div class="pin"><div class="inner"><div class="copy">
+    <p class="eyebrow">Where we fit together</p>
+    <h2>Three things<br>we share.</h2>
+    <div class="stack" style="margin-top:1.6rem">
+      <div class="step on"><p class="k">1 OF 3</p><h3>Same young people</h3><p>You reach young people in Tottenham. We give them a paid job to step into.</p></div>
+      <div class="step"><p class="k">2 OF 3</p><h3>Same streets</h3><p>Our founder lived in Northumberland Park. We are in Finsbury Park, a bus ride away.</p></div>
+      <div class="step"><p class="k">3 OF 3</p><h3>Same goal</h3><p>Something positive to do, close to home, with money earned at the end of it.</p></div>
+    </div>
+    <div class="dots" id="dots"><b class="on"></b><b></b><b></b></div>
+  </div></div></div>
+</section>
+
+<style>
+.cards{display:grid;gap:.75rem;margin-top:1.2rem}
+.card{background:var(--white);border:1.5px solid var(--line);border-radius:1.25rem;padding:.875rem 1.25rem;box-shadow:0 .6rem 1.8rem rgba(20,69,46,.09);display:flex;align-items:center;gap:1.1rem}
+.card .fig{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--gold);color:var(--ink);font-family:var(--font-head);font-weight:700;font-size:1.35rem;display:flex;align-items:center;justify-content:center}
+.card h3{font-size:1.25rem}
+.card p{font-size:1rem}
+@media (min-width:860px) and (min-aspect-ratio:1/1){.cards{grid-template-columns:repeat(3,1fr);gap:1.375rem;margin-top:1.8rem}.card{flex-direction:column;align-items:flex-start;padding:1.875rem}}
+</style>
+<section class="sec wide" id="deal">
+  <div class="inner">
+    <div class="copy">
+      <p class="eyebrow rv">What we are asking for</p>
+      <h2 class="rv" style="--d:1">Three asks.<br>Plain and simple.</h2>
+      <p class="lead rv" style="--d:2;max-width:26ch">Any one of these would help.</p>
+    </div>
+    <div class="cards">
+      <div class="card rv" style="--d:1"><p class="fig">1</p><div><h3>Referrals</h3><p>Send us young people who are ready for paid work.</p></div></div>
+      <div class="card rv" style="--d:2"><p class="fig">2</p><div><h3>Funding</h3><p>Tell us how to apply for a My Ends grant or partner role.</p></div></div>
+      <div class="card rv" style="--d:3"><p class="fig">3</p><div><h3>Introductions</h3><p>A slot at your events and a way in to your partner groups.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.line{position:relative;display:grid;gap:1rem;margin-top:1.3rem;padding-left:1.625rem}
+.line::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.line i{position:absolute;left:5px;top:6px;width:2px;height:calc(100% - .75rem);background:var(--gold);transform-origin:top;transform:scaleY(var(--p,1))}
+.tick{position:relative}
+.tick::before{content:"";position:absolute;left:-1.625rem;top:.35rem;width:.75rem;height:.75rem;border-radius:50%;background:var(--gold)}
+.tick .k{font-family:var(--font-head);font-weight:700;color:var(--forest);font-size:.82rem;letter-spacing:.18em}
+.tick h3{font-size:1.3rem;margin:.1rem 0 .2rem}
+.tick p:last-child{max-width:36ch}
+</style>
+<section class="sec" id="story">
+  <div class="inner"><div class="copy">
+    <p class="eyebrow rv">What you get back</p>
+    <h2 class="rv" style="--d:1">Why this helps<br>My Ends.</h2>
+    <div class="line" id="line"><i></i>
+      <div class="tick rv" style="--d:1"><p class="k">A NEXT STEP</p><h3>Somewhere to send them</h3><p>Your sessions build trust. We add the next step - a paid job.</p></div>
+      <div class="tick rv" style="--d:2"><p class="k">IN REACH</p><h3>Work they can get to</h3><p>London Living Wage plus commission, a bus ride from Tottenham.</p></div>
+      <div class="tick rv" style="--d:3"><p class="k">SAFE HANDS</p><h3>Supervised and DBS checked</h3><p>Our founder supervises every young person himself.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<style>
+.cta{display:inline-flex;flex-direction:column;gap:4px;background:var(--gold);color:var(--ink);border-radius:1.25rem;padding:1.375rem 1.625rem;margin-top:1.6rem;box-shadow:0 .8rem 2.2rem rgba(223,168,44,.45);text-decoration:none}
+.cta b{font-family:var(--font-head);font-size:1.15rem}
+.cta span{font-size:1.05rem}
+footer{position:absolute;left:1.25rem;bottom:.875rem;font-size:.8rem;opacity:.75}
+@media (min-width:860px) and (min-aspect-ratio:1/1){footer{left:2.5rem;bottom:1.375rem}}
+</style>
+<section class="sec" id="contact">
+  <div class="inner"><div class="copy">
+    <p class="eyebrow rv">Over to you</p>
+    <h2 class="rv" style="--d:1">Give us<br>20 minutes.</h2>
+    <p class="lead rv" style="--d:2">A short call or a visit. Our young people are happy to tell you about it themselves.</p>
+    <a class="cta rv" style="--d:3" href="mailto:info@inspiredme.co.uk"><b>Elvis Omane | Founder</b><span>info@inspiredme.co.uk</span><span>inspiringme.co.uk</span></a>
+  </div></div>
+<footer>Inspiring Me CIC | Company no. 17050167</footer>
+</section>
+</main>
+
+<style>
+/* Wide landscape screens: larger type on the left, branch on the right. Placed last so it wins. */
+@media (min-width:860px) and (min-aspect-ratio:1/1){
+  .inner{max-width:88vw}
+  .copy{max-width:min(38rem,46vw)}
+  #hero h1{font-size:min(5rem,5.6vw)}
+  .sec h2{font-size:3.2rem}
+  .stat{font-size:10rem}
+  .step h3{font-size:3rem}
+  .lead{font-size:1.35rem;max-width:30ch}
+  .eyebrow{font-size:.8rem}
+  .step p:last-child{font-size:1.3rem}
+  .js #steps .stack{min-height:16.5rem}
+  .card h3{font-size:1.45rem}.card p{font-size:1.1rem}
+  .tick h3{font-size:1.5rem}
+  .wide .copy{max-width:min(44rem,60vw)}
+}
+</style>
+
+<script>
+(function(){
+  var root=document.documentElement; root.classList.add('js');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bar=document.getElementById('bar'), beams=document.getElementById('beams'), bctx=beams.getContext('2d'), glc=document.getElementById('gl');
+  var stepsSec=document.getElementById('steps'), stepEls=[].slice.call(document.querySelectorAll('.step')), dots=[].slice.call(document.querySelectorAll('#dots b'));
+  var line=document.getElementById('line'), nums=[0,1,2].map(function(i){return document.getElementById('n'+i)});
+
+  /* The branch per scene. m = phone [x,y,size], d = desktop. grow = how much stem, open = side leaves unfurled,
+     rx/ry/rz = how it is turned, sun = where the light comes from. Inside the pinned scene one more leaf opens per step. */
+  var S={
+    hero:   {m:[.50,.25,.82], d:[.72,.52,.80], grow:.34, open:0, rx:.10, ry:-.5, rz:-.10, sun:0},
+    number: {m:[.56,.25,.88], d:[.73,.52,.86], grow:.46, open:0, rx:0,   ry:.7,  rz:.12,  sun:.15},
+    steps:  {m:[.50,.23,.92], d:[.72,.52,.92], grow:.58, open:1, rx:.05, ry:1.5, rz:0,    sun:.3},
+    deal:   {m:[.80,.14,.46], d:[.88,.22,.42], grow:.86, open:3, rx:.2,  ry:4.3, rz:.40,  sun:.6},
+    story:  {m:[.78,.15,.52], d:[.74,.52,1.0], grow:1,   open:5, rx:.05, ry:6.1, rz:.05,  sun:.8},
+    contact:{m:[.50,.24,.96], d:[.72,.52,.98], grow:1,   open:5, rx:.38, ry:6.9, rz:-.28, sun:1}
+  };
+  var order=['hero','number','steps','deal','story','contact'].map(function(k){return {k:k,el:document.getElementById(k)}});
+  var W=0, H=0, desk=false, docH=1, turn=0;
+  function ss(t){t=Math.min(1,Math.max(0,t)); return t*t*(3-2*t)}
+  function target(){
+    var P=function(o){var p=desk?o.d:o.m; return {x:p[0],y:p[1],s:p[2],grow:o.grow,open:o.open,rx:o.rx,ry:o.ry,rz:o.rz,sun:o.sun,lab:0}};
+    var st=P(S.hero);
+    for(var i=1;i<order.length;i++){
+      var o=order[i], r=o.el.getBoundingClientRect(), t=ss((H*.85-r.top)/(H*.6)), n=P(S[o.k]);
+      if(o.k==='steps') n.lab=1;
+      if(t>0) for(var p in st) st[p]+=(n[p]-st[p])*t;
+      if(o.k==='steps'){
+        var span=r.height-H, q=span>0?Math.min(1,Math.max(0,-r.top/span)):0;
+        turn=ss((q-.15)/.2)+ss((q-.65)/.2);            /* 0, 1, 2 = first, second, third idea */
+        st.open+=turn*t; st.grow+=.11*turn*t; st.ry+=.85*turn*t; st.s+=.05*turn*t;
+      }
+    }
+    st.x*=W; st.y*=H; return st;
+  }
+
+  /* Sunbeams: pale gold shafts falling from the top corner, drawn small and blurred. */
+  var shafts=[]; for(var i=0;i<9;i++) shafts.push({a:1.75+i*.16+Math.random()*.08,w:.03+Math.random()*.05,o:.5+Math.random()*.5,ph:Math.random()*6.28});
+  function drawBeams(sun,t){
+    var w=beams.width,h=beams.height,x=w*(1.02-.3*sun),y=-h*.1,R=Math.max(w,h)*1.7;
+    bctx.fillStyle='#FFFFFF'; bctx.fillRect(0,0,w,h);
+    for(var i=0;i<shafts.length;i++){
+      var s=shafts[i], a=s.a+Math.sin(t*.25+s.ph)*.05-.25*sun, g=bctx.createRadialGradient(x,y,0,x,y,R), o=.11*s.o*(.75+.25*Math.sin(t*.4+s.ph));
+      g.addColorStop(0,'rgba(223,168,44,'+o+')'); g.addColorStop(.55,'rgba(223,168,44,'+o*.45+')'); g.addColorStop(1,'rgba(223,168,44,0)');
+      bctx.fillStyle=g; bctx.beginPath(); bctx.moveTo(x,y);
+      bctx.lineTo(x+Math.cos(a-s.w)*R,y+Math.sin(a-s.w)*R); bctx.lineTo(x+Math.cos(a+s.w)*R,y+Math.sin(a+s.w)*R); bctx.closePath(); bctx.fill();
+    }
+  }
+
+  /* The 3D branch. */
+  var T3=window.THREE, three=null;
+  function init3D(){
+    if(!T3) return null;
+    var renderer;
+    try{ renderer=new T3.WebGLRenderer({canvas:glc,alpha:true,antialias:true}); }catch(e){ return null; }
+    renderer.outputEncoding=T3.sRGBEncoding; renderer.toneMapping=T3.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+    renderer.shadowMap.enabled=true; renderer.shadowMap.type=T3.PCFSoftShadowMap;
+    var scene=new T3.Scene(), cam=new T3.PerspectiveCamera(30,1,.1,100); cam.position.set(0,0,16);
+    var FOREST=new T3.Color('#14452E').convertSRGBToLinear(), MID=new T3.Color('#1F6B48').convertSRGBToLinear(), GOLD=new T3.Color('#DFA82C').convertSRGBToLinear();
+    scene.add(new T3.HemisphereLight(0xffffff,0xF0F3EE,.7));
+    var sun=new T3.DirectionalLight(GOLD.clone().lerp(new T3.Color(1,1,1),.5),2.6);
+    sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.radius=5; sun.shadow.bias=-.0008; scene.add(sun); scene.add(sun.target);
+    var rim=new T3.DirectionalLight(GOLD.clone(),2.2); scene.add(rim); scene.add(rim.target);
+    var wall=new T3.Mesh(new T3.PlaneGeometry(80,80),new T3.ShadowMaterial({opacity:.13,color:FOREST})); wall.receiveShadow=true; scene.add(wall);
+
+    try{
+      var es=new T3.Scene();
+      es.add(new T3.Mesh(new T3.SphereGeometry(20,24,16),new T3.MeshBasicMaterial({color:new T3.Color('#F0F3EE').convertSRGBToLinear().multiplyScalar(.18),side:T3.BackSide})));
+      var hot=new T3.Mesh(new T3.SphereGeometry(3.2,16,12),new T3.MeshBasicMaterial({color:GOLD.clone().multiplyScalar(22)})); hot.position.set(-7,9,9); es.add(hot);
+      var glow=new T3.Mesh(new T3.SphereGeometry(7,16,12),new T3.MeshBasicMaterial({color:GOLD.clone().multiplyScalar(2.2)})); glow.position.set(-9,11,10); es.add(glow);
+      var pm=new T3.PMREMGenerator(renderer); scene.environment=pm.fromScene(es,.03).texture; pm.dispose();
+    }catch(e){}
+    var pivot=new T3.Group(), inner=new T3.Group(); pivot.add(inner); scene.add(pivot);
+    var curve=new T3.CatmullRomCurve3([new T3.Vector3(0,0,0),new T3.Vector3(.28,1,.18),new T3.Vector3(-.18,2,-.14),new T3.Vector3(.22,3,.2),new T3.Vector3(0,4,0)]);
+    /* stem: a tapering tube whose drawn length follows "grow" */
+    var RINGS=96, RAD=8, fr=curve.computeFrenetFrames(RINGS,false), pos=[], nor=[], idx=[];
+    for(var i=0;i<=RINGS;i++){
+      var p=curve.getPointAt(i/RINGS), rr=.11-.075*(i/RINGS);
+      for(var j=0;j<RAD;j++){ var a=j/RAD*6.2832, n=fr.normals[i].clone().multiplyScalar(Math.cos(a)).add(fr.binormals[i].clone().multiplyScalar(Math.sin(a)));
+        pos.push(p.x+n.x*rr,p.y+n.y*rr,p.z+n.z*rr); nor.push(n.x,n.y,n.z); }
+    }
+    for(i=0;i<RINGS;i++) for(j=0;j<RAD;j++){ var a0=i*RAD+j,a1=i*RAD+(j+1)%RAD,b0=a0+RAD,b1=a1+RAD; idx.push(a0,b0,a1,a1,b0,b1); }
+    var sg=new T3.BufferGeometry(); sg.setAttribute('position',new T3.Float32BufferAttribute(pos,3)); sg.setAttribute('normal',new T3.Float32BufferAttribute(nor,3)); sg.setIndex(idx);
+    var stem=new T3.Mesh(sg,new T3.MeshStandardMaterial({color:FOREST,roughness:.55})); stem.castShadow=true; stem.frustumCulled=false; inner.add(stem);
+    /* leaf: a folded, arched blade, darker along the midrib */
+    function leafGeo(L,Wd){
+      var R=26,C=8,ps=[],cs=[],ix=[],col=new T3.Color();
+      for(var r=0;r<=R;r++){ var u=r/R, w=Wd*Math.pow(Math.sin(Math.PI*Math.pow(u,.72)),.85);
+        for(var c=0;c<=C;c++){ var v=c/C*2-1;
+          ps.push(v*w, u*L, .55*Math.abs(v)*w - .32*u*u*L + .025*Math.sin(u*11)*v);
+          col.copy(FOREST).lerp(MID,.1+.9*Math.pow(Math.abs(v),.8)); cs.push(col.r,col.g,col.b); } }
+      for(r=0;r<R;r++) for(c=0;c<C;c++){ var a=r*(C+1)+c,b=a+1,d=a+C+1,e=d+1; ix.push(a,b,d,b,e,d); }
+      var g=new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(ps,3)); g.setAttribute('color',new T3.Float32BufferAttribute(cs,3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+    }
+    var lmat=new T3.MeshPhysicalMaterial({vertexColors:true,roughness:.55,metalness:0,clearcoat:.9,clearcoatRoughness:.18,envMapIntensity:1.1,side:T3.DoubleSide});
+    var geo=leafGeo(1.35,.5), Z=new T3.Vector3(0,0,1), leaves=[], TS=[.26,.44,.60,.75,.88], SZ=[1,.96,.9,.8,.7];
+    function basis(dir,up){ var x=new T3.Vector3().crossVectors(dir,up).normalize(), z=new T3.Vector3().crossVectors(x,dir).normalize(); return new T3.Quaternion().setFromRotationMatrix(new T3.Matrix4().makeBasis(x,dir,z)); }
+    TS.forEach(function(t,i){
+      var p=curve.getPointAt(t), tg=curve.getTangentAt(t), A=new T3.Vector3().crossVectors(tg,Z).normalize(), B=new T3.Vector3().crossVectors(tg,A).normalize(), ph=i*2.4+.4;
+      var out=A.multiplyScalar(Math.cos(ph)).add(B.multiplyScalar(Math.sin(ph))).normalize();
+      var dir=out.clone().multiplyScalar(.80).add(tg.clone().multiplyScalar(.60)).normalize(), up=tg.clone().multiplyScalar(.80).sub(out.clone().multiplyScalar(.60)).normalize();
+      var m=new T3.Mesh(geo,lmat); m.castShadow=true; m.position.copy(p); m.userData={q:basis(dir,up),t:t,sz:SZ[i],g:0,i:i}; m.scale.setScalar(.0001); inner.add(m); leaves.push(m);
+    });
+    var tip=new T3.Mesh(geo,lmat); tip.castShadow=true; inner.add(tip);
+    var qx=new T3.Quaternion(), X=new T3.Vector3(1,0,0), v3=new T3.Vector3(), mid=new T3.Vector3();
+    function back(x){ var c=1.9; x=Math.min(1,Math.max(0,x)); return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2); }
+
+    function size(){ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }
+    function render(c,t,px,py){
+      var visH=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z, ppu=H/visH;
+      var g=Math.min(1,Math.max(.05,c.grow));
+      sg.setDrawRange(0,Math.max(1,Math.round(g*RINGS))*RAD*6);
+      var P=curve.getPointAt(g), TG=curve.getTangentAt(g);
+      /* tip leaf rides the growing end of the stem */
+      var A=v3.crossVectors(TG,Z).normalize(); tip.position.copy(P); tip.quaternion.copy(basis(TG,A.clone())); tip.scale.setScalar(.92+.28*g);
+      if(!reduce) tip.quaternion.multiply(qx.setFromAxisAngle(X,Math.sin(t*1.2)*.06));
+      leaves.forEach(function(m){
+        var u=m.userData, want=Math.min(1,Math.max(0,c.open-u.i))*ss((g-u.t)/.06+.5); u.g+=(want-u.g)*(reduce?1:.14);
+        var e=back(u.g); m.visible=u.g>.01; m.scale.setScalar(Math.max(.0001,e*u.sz));
+        m.quaternion.copy(u.q).multiply(qx.setFromAxisAngle(X,(1-u.g)*1.25+(reduce?0:Math.sin(t*1.3+u.i*1.7)*.07*u.g)));
+      });
+      /* keep the branch centred on its spot and sized to it, whatever its length */
+      var ext=P.length()+1.5, Hb=(desk?Math.min(.74*H,.42*W):Math.min(.36*H,.95*W))*c.s, k=Hb/(ext*ppu);
+      mid.copy(P).multiplyScalar(.5).add(v3.copy(TG).multiplyScalar(.45)); inner.position.copy(mid).multiplyScalar(-1);
+      pivot.scale.setScalar(k);
+      pivot.position.set((c.x/W*2-1)*visH*cam.aspect/2, -(c.y/H*2-1)*visH/2, 0);
+      var sw=reduce?0:1;
+      pivot.rotation.set(c.rx-py*.12+Math.sin(t*.7)*.03*sw, c.ry+px*.28+Math.sin(t*.5)*.08*sw, c.rz+Math.sin(t*.9)*.035*sw);
+      var ws=Hb/ppu;
+      sun.position.set(pivot.position.x+(-6+10*c.sun)*.8, pivot.position.y+7, 10); sun.target.position.copy(pivot.position);
+      var sc=sun.shadow.camera; sc.left=sc.bottom=-ws*1.3; sc.right=sc.top=ws*1.3; sc.near=.5; sc.far=40; sc.updateProjectionMatrix();
+      rim.position.set(pivot.position.x+(5-8*c.sun), pivot.position.y+3, -6); rim.target.position.copy(pivot.position);
+      wall.position.set(pivot.position.x,pivot.position.y,-ws*.42);
+      renderer.render(scene,cam);
+      /* gold number beside each new leaf during the three-ideas scene */
+      for(var i=0;i<3;i++){
+        var m=leaves[i], el=nums[i], o=Math.min(1,m.userData.g*1.4)*c.lab*Math.max(0,1-Math.abs(c.open-1-i)*1.6);
+        if(o<.02){ el.style.opacity=0; continue; }
+        v3.set(0,1.58,.1).applyMatrix4(m.matrixWorld).project(cam);
+        el.style.opacity=o.toFixed(2); el.style.transform='translate('+((v3.x+1)/2*W).toFixed(1)+'px,'+((1-v3.y)/2*H).toFixed(1)+'px) scale('+(.6+.4*o).toFixed(2)+')';
+      }
+    }
+    return {size:size,render:render};
+  }
+
+  function measure(){
+    W=innerWidth; H=innerHeight; desk=W>=860&&W>=H; docH=Math.max(1,document.documentElement.scrollHeight-H);
+    beams.width=Math.ceil(W/3); beams.height=Math.ceil(H/3);
+    if(three) three.size();
+  }
+
+  var cur=null, px=0, py=0, stepNow=-1, counted=false;
+  addEventListener('pointermove',function(e){px=(e.clientX/W-.5)*2; py=(e.clientY/H-.5)*2},{passive:true});
+  function setStep(n){
+    if(n===stepNow) return; stepNow=n;
+    stepEls.forEach(function(el,i){el.classList.toggle('on',i===n); el.classList.toggle('past',i<n)});
+    dots.forEach(function(el,i){el.classList.toggle('on',i<=n)});
+  }
+  function countUp(){
+    if(counted) return; counted=true; var el=document.getElementById('count');
+    if(reduce){el.textContent='100';return}
+    var t0=performance.now(); (function tick(now){var p=Math.min(1,(now-t0)/1400), e=1-Math.pow(1-p,3); el.textContent=Math.round(e*100); if(p<1) requestAnimationFrame(tick)})(t0);
+  }
+  function frame(now){
+    var tg=target(); if(!cur) cur=tg;
+    var k=reduce?1:.16; for(var p in tg) cur[p]+=(tg[p]-cur[p])*(p==='x'||p==='y'?Math.max(k,.3):k);
+    var t=now/1000;
+    drawBeams(cur.sun,reduce?0:t);
+    if(three) three.render(cur,t,px,py);
+    bar.style.transform='scaleX('+Math.min(1,scrollY/docH)+')';
+    setStep(turn<.5?0:turn<1.5?1:2);
+    var lr=line.getBoundingClientRect(); line.firstElementChild.style.setProperty('--p',Math.min(1,Math.max(0,(H*.8-lr.top)/lr.height)).toFixed(3));
+    requestAnimationFrame(frame);
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in'); if(e.target.closest('#number')) countUp(); io.unobserve(e.target)} })},{threshold:.15});
+  [].forEach.call(document.querySelectorAll('.rv'),function(el){io.observe(el)});
+
+  /* One wheel notch, key press or swipe moves exactly one scene, then locks. */
+  function stops(){var a=[].map.call(document.querySelectorAll('.sec:not(#steps),.snap'),function(e){return Math.round(e.getBoundingClientRect().top+scrollY)}); return a.sort(function(x,y){return x-y})}
+  var busy=0;
+  function near(y){var a=stops(), i=0, best=1e9; a.forEach(function(v,k){var d=Math.abs(v-y); if(d<best){best=d;i=k}}); return i}
+  function go(dir,from){
+    var a=stops(), i=from==null?near(scrollY):from, best=Math.abs(a[i]-scrollY);
+    var n=Math.min(a.length-1,Math.max(0,i+dir)); if(n===i&&best<2) return;
+    busy=performance.now()+750; scrollTo({top:a[n],behavior:reduce?'auto':'smooth'});
+  }
+  function fits(){return ![].some.call(document.querySelectorAll('.sec:not(#steps)'),function(e){return e.offsetHeight>innerHeight*1.03})}
+  addEventListener('wheel',function(e){
+    if(e.ctrlKey||!fits()) return; e.preventDefault();
+    if(performance.now()<busy||Math.abs(e.deltaY)<4) return; go(e.deltaY>0?1:-1);
+  },{passive:false});
+  var t0=null;
+  addEventListener('touchstart',function(e){ if(e.touches.length===1) t0={y:e.touches[0].clientY,i:near(scrollY)} },{passive:true});
+  addEventListener('touchend',function(e){
+    if(!t0||!fits()) return; var dy=t0.y-e.changedTouches[0].clientY, i=t0.i; t0=null;
+    if(Math.abs(dy)>=24) go(dy>0?1:-1,i); else go(0,i);
+  },{passive:true});
+  addEventListener('keydown',function(e){
+    if(!fits()||e.target.closest('a,button,input,textarea')&&e.key===' ') return;
+    var d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key]; if(!d) return; e.preventDefault(); if(performance.now()>=busy) go(d);
+  });
+
+  addEventListener('resize',measure); addEventListener('load',measure);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(measure);
+  measure();
+  three=init3D();
+  if(three){ glc.style.display='block'; document.getElementById('sprig').style.display='none'; three.size(); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
